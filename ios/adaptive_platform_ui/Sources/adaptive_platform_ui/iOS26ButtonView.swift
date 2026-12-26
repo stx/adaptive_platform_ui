@@ -331,10 +331,6 @@ class iOS26ButtonView: NSObject, FlutterPlatformView {
     @objc private func buttonTapped() {
         // Notify Flutter side about button press
         channel.invokeMethod("pressed", arguments: nil)
-
-        // Add haptic feedback for iOS 26
-        let impact = UIImpactFeedbackGenerator(style: .medium)
-        impact.impactOccurred()
     }
 
     private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {

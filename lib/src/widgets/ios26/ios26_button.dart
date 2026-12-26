@@ -48,7 +48,6 @@ enum IOS26ButtonSize {
 /// Features:
 /// - Native Liquid Glass visual effects
 /// - iOS 26 button styles and animations
-/// - Haptic feedback
 /// - Native gesture handling
 /// - Automatic light/dark mode support
 ///
