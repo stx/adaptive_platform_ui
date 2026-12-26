@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+* **FIX**: iOS 26: a page with only the automatic back button in the fixed toolbar can put its own controls beside it, such as the buttons over a full-screen map. The page's native bar was empty but still covered the whole row, so it took their taps; it's now left out until there's something to draw in it
 * **IMPROVEMENT**: iOS 26: native buttons, including the toolbar's automatic back button, no longer play a haptic when tapped, like the system's own buttons and this package's toolbar actions and glass capsules. An app that wants one can play it in `onPressed`
 * **FIX**: iPhone Duo: the `soft` scroll edge effect behind the title beside the vertical bar now blurs the content, and fades it toward the scaffold background as the horizontal toolbar does. The blur sat in a masked layer that had nothing of the page in it, so content behind the title stayed sharp, and the tint was always the system background, which showed as a band on a page of any other color
 * **NEW**: iPhone Duo (open, portrait): pages can read where the fixed top toolbar ends, clear of the status capsule beside it, from `TopBarScope.maybeRightOf`. The plugin streams the right of the same bar edge insets as the bar's top (iOS 27.1), and a new reading comes in whenever a Live Activity starts or ends, so a page can keep its own controls and title clear of the capsule

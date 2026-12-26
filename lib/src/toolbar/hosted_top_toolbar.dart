@@ -62,12 +62,17 @@ class TopToolbarContent {
   final Color? tint;
   final NavigatorState? navigator;
 
-  bool get isEmpty =>
-      title == null &&
-      titleOverlay == null &&
-      customLeading == null &&
-      !impliesBack &&
-      actions.isEmpty;
+  bool get isEmpty => !impliesBack && !hasBarItems;
+
+  /// Whether the page's bar has anything to draw. The automatic back button is
+  /// drawn on top of the bars, so it doesn't count: a page with nothing else
+  /// goes without a bar, which would take the touches on the page's own
+  /// controls beside the back button.
+  bool get hasBarItems =>
+      title != null ||
+      titleOverlay != null ||
+      customLeading != null ||
+      actions.isNotEmpty;
 }
 
 /// The one top toolbar of the app. It stays where it is while pages come and
@@ -151,7 +156,7 @@ class HostedTopToolbar extends StatelessWidget {
                       child: upperBackdrop,
                     ),
                 ],
-                if (lowerEntry != null && !lower.isEmpty)
+                if (lowerEntry != null && lower.hasBarItems)
                   _layer(
                     key: ValueKey<Object>(lowerEntry.id),
                     content: lower,
@@ -159,7 +164,7 @@ class HostedTopToolbar extends StatelessWidget {
                     opacity: lowerOpacity,
                     interactive: !upperOwns,
                   ),
-                if (upperEntry != null && !upper.isEmpty)
+                if (upperEntry != null && upper.hasBarItems)
                   _layer(
                     key: ValueKey<Object>(upperEntry.id),
                     content: upper,

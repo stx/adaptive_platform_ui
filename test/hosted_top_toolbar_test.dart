@@ -2,6 +2,7 @@ import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:adaptive_platform_ui/src/toolbar/hosted_duo_bar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/hosted_top_toolbar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/toolbar_chrome_scope.dart';
+import 'package:adaptive_platform_ui/src/widgets/ios26/ios26_native_toolbar.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageRoute;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -126,6 +127,52 @@ void main() {
         final label = tester.getRect(inBar(find.text(title)));
         expect(label.left, greaterThan(tester.getRect(backButton).right));
         expect(label.center.dx, tester.getCenter(bar).dx);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
+    testWidgets(
+      'a page with only a back button has no native bar over its own controls',
+      (tester) async {
+        usePhone(tester);
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform_views,
+          (_) async => null,
+        );
+        final nav = GlobalKey<NavigatorState>();
+        await tester.pumpWidget(
+          hostedApp(navigatorKey: nav, home: page('Home')),
+        );
+        await tester.pumpAndSettle();
+        final nativeBar = inBar(find.byType(IOS26NativeToolbar));
+        expect(nativeBar, findsOneWidget);
+
+        nav.currentState!.push(
+          MaterialPageRoute<void>(
+            builder: (_) => const AdaptiveScaffold(
+              appBar: AdaptiveAppBar(useNativeToolbar: true),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(nativeBar, findsNothing);
+        expect(backButton, findsOneWidget);
+
+        nav.currentState!.push(
+          MaterialPageRoute<void>(builder: (_) => page('Detail')),
+        );
+        await tester.pumpAndSettle();
+        expect(nativeBar, findsOneWidget);
+        expect(backButton, findsOneWidget);
+
+        nav.currentState!.pop();
+        await tester.pumpAndSettle();
+        expect(nativeBar, findsNothing);
+
+        nav.currentState!.pop();
+        await tester.pumpAndSettle();
+        expect(nativeBar, findsOneWidget);
+        expect(backButton, findsNothing);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
