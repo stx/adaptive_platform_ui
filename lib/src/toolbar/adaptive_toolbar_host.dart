@@ -32,6 +32,7 @@ class AdaptiveToolbarHost extends StatefulWidget {
     @visibleForTesting this.debugFold,
     @visibleForTesting this.debugVerticalBarEdge,
     @visibleForTesting this.debugTopBarTop,
+    @visibleForTesting this.debugTopBarRight,
   });
 
   /// The navigator (or whatever the app's `builder` receives).
@@ -51,6 +52,11 @@ class AdaptiveToolbarHost extends StatefulWidget {
   /// platform channel it comes from does not exist.
   @visibleForTesting
   final double? debugTopBarTop;
+
+  /// Replaces the system's top bar right inset in widget tests, like
+  /// [debugTopBarTop].
+  @visibleForTesting
+  final double? debugTopBarRight;
 
   @override
   State<AdaptiveToolbarHost> createState() => _AdaptiveToolbarHostState();
@@ -72,6 +78,10 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
 
   /// Where the system puts a top bar; null below iOS 27.1 and in tests.
   ValueListenable<double?>? _barTop;
+
+  /// How far in from the right a top bar ends, which grows as Live Activities
+  /// start; null below iOS 27.1 and in tests.
+  ValueListenable<double?>? _barRight;
 
   /// The system's layout region for the bar, which moves with the status
   /// cluster as Live Activities start and end.
@@ -96,6 +106,7 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
       // the leading Split View pane has none to read.
       _edge = SystemVerticalBar.edge..addListener(_onEdgeChanged);
       _barTop = SystemTopBar.top..addListener(_onEdgeChanged);
+      _barRight = SystemTopBar.right..addListener(_onEdgeChanged);
       _region = SystemVerticalBar.region..addListener(_onEdgeChanged);
     }
   }
@@ -114,6 +125,7 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
   void dispose() {
     _edge?.removeListener(_onEdgeChanged);
     _barTop?.removeListener(_onEdgeChanged);
+    _barRight?.removeListener(_onEdgeChanged);
     _region?.removeListener(_onEdgeChanged);
     _foldSub?.cancel();
     _blend.dispose();
@@ -143,6 +155,9 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
     // Only the horizontal bar moves; the Duo's vertical bar poses keep their title band.
     final barTop = pose == null
         ? widget.debugTopBarTop ?? _barTop?.value
+        : null;
+    final barRight = pose == null
+        ? widget.debugTopBarRight ?? _barRight?.value
         : null;
     assert(() {
       // Pose bugs only reproduce on a Duo; this makes a report actionable.
@@ -177,6 +192,7 @@ class _AdaptiveToolbarHostState extends State<AdaptiveToolbarHost>
               // View panes), and rebuild every route.
               TopBarScope(
                 top: barTop,
+                right: barRight,
                 child: _BarInset(pose: pose, child: widget.child),
               ),
               if (hostsToolbar)

@@ -3,16 +3,22 @@ import UIKit
 
 /// Streams where UIKit puts a top bar in this window
 /// (the bar layout region of iOS 27.1, see `BarLayoutRegion`) to Dart,
-/// as the bar's top in points, or "unsupported" before iOS 27.1.
+/// as `{top, right}`: the bar's top and how far in from the right edge it ends,
+/// both in points, or "unsupported" before iOS 27.1.
 ///
 /// On the open iPhone Duo in portrait the safe area starts below the status
 /// island (82 pt), but system bars sit in the island's row, so the bar's top
 /// is well above the safe area. On other iPhones it equals the safe area top.
+/// The island takes more of that row with every Live Activity, which moves the
+/// bar's right end in.
 final class TopBarStreamHandler: NSObject, FlutterStreamHandler {
+    /// The height of the bar the region is requested for.
+    private static let barExtent: CGFloat = 44
+
     private let registrar: FlutterPluginRegistrar
     private var sink: FlutterEventSink?
     private var observer: EdgeObserverView?
-    private var lastSent: Any?
+    private var lastSent: NSObject?
     private var generation = 0
 
     init(registrar: FlutterPluginRegistrar) {
@@ -54,23 +60,42 @@ final class TopBarStreamHandler: NSObject, FlutterStreamHandler {
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.isUserInteractionEnabled = false
         view.accessibilityElementsHidden = true
-        view.onChange = { [weak self] v in self?.send(Self.barTop(of: v)) }
+        view.onChange = { [weak self] v in self?.send(Self.reading(of: v)) }
         host.insertSubview(view, at: 0)
         observer = view
-        send(Self.barTop(of: view))
+        addProbe(to: view)
+        send(Self.reading(of: view))
     }
 
-    private func send(_ value: Any) {
-        if let last = lastSent as? Double, let new = value as? Double, last == new { return }
-        if let last = lastSent as? String, let new = value as? String, last == new { return }
+    /// Pins a hidden view to the bar region. Live Activities change only the
+    /// region, not the view's size or safe area, so without it `view` would
+    /// not lay out again, and there would be no new reading.
+    private func addProbe(to view: UIView) {
+        guard let guide = BarLayoutRegion.layoutGuide(in: view, edge: .top, extent: Self.barExtent)
+        else { return }
+        let probe = UIView()
+        probe.isHidden = true
+        probe.isUserInteractionEnabled = false
+        probe.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(probe)
+        NSLayoutConstraint.activate([
+            probe.topAnchor.constraint(equalTo: guide.topAnchor),
+            probe.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
+            probe.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
+            probe.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
+        ])
+    }
+
+    private func send(_ value: NSObject) {
+        if value == lastSent { return }
         lastSent = value
         sink?(value)
     }
 
-    static func barTop(of view: UIView) -> Any {
-        guard let insets = BarLayoutRegion.edgeInsets(in: view, edge: .top, extent: 44) else {
-            return "unsupported"
+    private static func reading(of view: UIView) -> NSObject {
+        guard let insets = BarLayoutRegion.edgeInsets(in: view, edge: .top, extent: barExtent) else {
+            return "unsupported" as NSString
         }
-        return Double(insets.top)
+        return ["top": Double(insets.top), "right": Double(insets.right)] as NSDictionary
     }
 }

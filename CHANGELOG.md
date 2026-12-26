@@ -1,6 +1,7 @@
 # Changelog
 
 ## [Unreleased]
+* **NEW**: iPhone Duo (open, portrait): pages can read where the fixed top toolbar ends, clear of the status capsule beside it, from `TopBarScope.maybeRightOf`. The plugin streams the right of the same bar edge insets as the bar's top (iOS 27.1), and a new reading comes in whenever a Live Activity starts or ends, so a page can keep its own controls and title clear of the capsule
 * **FIX**: iPhone Duo: the vertical bar's controls no longer sit under the status cluster when Live Activities are showing. Each Live Activity stacked under the camera pushes the time and Wi-Fi down, and the bar used to start below the camera's occlusion region (or a fixed 170 pt before one was reported), so its first control ended up under them. The bar now also keeps inside UIKit's layout region for a bar on that edge (`UIViewLayoutRegion.layoutRegionForBar(onEdge:extent:)`, iOS 27.1), which the plugin streams with the vertical bar edge and which follows Live Activities as they start and end
 
 ## [1.1.0]

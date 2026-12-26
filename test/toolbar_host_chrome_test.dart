@@ -1,5 +1,6 @@
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:adaptive_platform_ui/src/platform/system_vertical_bar.dart';
+import 'package:adaptive_platform_ui/src/platform/system_top_bar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/duo_vertical_bar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/hosted_duo_bar.dart';
 import 'package:adaptive_platform_ui/src/toolbar/hosted_top_toolbar.dart';
@@ -1073,6 +1074,8 @@ void main() {
     Future<(EdgeInsets, EdgeInsets)> pumpPortrait(
       WidgetTester tester, {
       double? barTop,
+      double? barRight,
+      ValueChanged<double?>? onBarRight,
     }) async {
       tester.view.physicalSize = const Size(669, 951);
       tester.view.devicePixelRatio = 1;
@@ -1088,6 +1091,7 @@ void main() {
           builder: (context, child) => AdaptiveToolbarHost(
             debugFold: duoInnerDisplay(),
             debugTopBarTop: barTop,
+            debugTopBarRight: barRight,
             child: child!,
           ),
           home: IOS26Scaffold(
@@ -1096,6 +1100,7 @@ void main() {
               Builder(
                 builder: (context) {
                   bodyPadding = MediaQuery.paddingOf(context);
+                  onBarRight?.call(TopBarScope.maybeRightOf(context));
                   return const SizedBox.shrink();
                 },
               ),
@@ -1116,6 +1121,30 @@ void main() {
       final (toolbar, body) = await pumpPortrait(tester, barTop: systemBarTop);
       expect(toolbar.top, systemBarTop);
       expect(body.top, systemBarTop + kToolbarContentHeight);
+    });
+
+    testWidgets('tells pages where the bar ends as Live Activities start', (
+      tester,
+    ) async {
+      final readings = <double?>[];
+      for (final right in [144.0, 202.0, 144.0, null]) {
+        await pumpPortrait(
+          tester,
+          barTop: systemBarTop,
+          barRight: right,
+          onBarRight: readings.add,
+        );
+      }
+      expect(readings, [144, 202, 144, null]);
+    });
+
+    test('readings are parsed from the channel', () {
+      expect(SystemTopBar.parse({'top': 24.0, 'right': 144}), (
+        top: 24.0,
+        right: 144.0,
+      ));
+      expect(SystemTopBar.parse('unsupported'), (top: null, right: null));
+      expect(SystemTopBar.parse(null), (top: null, right: null));
     });
 
     testWidgets('keeps the safe area top without a system bar position', (
