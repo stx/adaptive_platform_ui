@@ -60,30 +60,12 @@ final class TopBarStreamHandler: NSObject, FlutterStreamHandler {
         view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         view.isUserInteractionEnabled = false
         view.accessibilityElementsHidden = true
+        // UIKit also lays this view out again when a Live Activity changes the
+        // region while the app is in front.
         view.onChange = { [weak self] v in self?.send(Self.reading(of: v)) }
         host.insertSubview(view, at: 0)
         observer = view
-        addProbe(to: view)
         send(Self.reading(of: view))
-    }
-
-    /// Pins a hidden view to the bar region. Live Activities change only the
-    /// region, not the view's size or safe area, so without it `view` would
-    /// not lay out again, and there would be no new reading.
-    private func addProbe(to view: UIView) {
-        guard let guide = BarLayoutRegion.layoutGuide(in: view, edge: .top, extent: Self.barExtent)
-        else { return }
-        let probe = UIView()
-        probe.isHidden = true
-        probe.isUserInteractionEnabled = false
-        probe.translatesAutoresizingMaskIntoConstraints = false
-        view.addSubview(probe)
-        NSLayoutConstraint.activate([
-            probe.topAnchor.constraint(equalTo: guide.topAnchor),
-            probe.bottomAnchor.constraint(equalTo: guide.bottomAnchor),
-            probe.leadingAnchor.constraint(equalTo: guide.leadingAnchor),
-            probe.trailingAnchor.constraint(equalTo: guide.trailingAnchor),
-        ])
     }
 
     private func send(_ value: NSObject) {
