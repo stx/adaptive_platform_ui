@@ -1,5 +1,8 @@
 # Changelog
 
+## [Unreleased]
+* **FIX**: iPhone Duo: the vertical bar's controls no longer sit under the status cluster when Live Activities are showing. Each Live Activity stacked under the camera pushes the time and Wi-Fi down, and the bar used to start below the camera's occlusion region (or a fixed 170 pt before one was reported), so its first control ended up under them. The bar now also keeps inside UIKit's layout region for a bar on that edge (`UIViewLayoutRegion.layoutRegionForBar(onEdge:extent:)`, iOS 27.1), which the plugin streams with the vertical bar edge and which follows Live Activities as they start and end
+
 ## [1.1.0]
 * **FIX**: iOS 26: the toolbar follows the app's text direction. In a right-to-left app (Arabic, Hebrew) the back button and the leading group sit on the right, the trailing group on the left, and the back chevron points right, as in a native app; the bar was fixed left-to-right (#189)
 * **NEW**: iPhone Duo (open): `AdaptiveScaffold.extendBody` now also lets the body run under the strip that holds the vertical bar, as it does under a bottom bar elsewhere. The strip stays in the body's `MediaQuery.padding`, so a `SafeArea` still keeps content clear of it, and a page can draw under the bar or place its own controls beside it (#190)
