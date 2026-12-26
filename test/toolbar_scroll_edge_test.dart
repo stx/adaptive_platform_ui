@@ -136,6 +136,69 @@ void main() {
     }),
   );
 
+  testWidgets('the Duo title band blurs the page and takes its color', (
+    tester,
+  ) async {
+    const boundary = Key('title band');
+    const surface = Color(0xff204060);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Align(
+          alignment: Alignment.topLeft,
+          child: RepaintBoundary(
+            key: boundary,
+            child: SizedBox(
+              width: 120,
+              height: 140,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < 30; i++)
+                        Expanded(
+                          child: ColoredBox(
+                            color: i.isEven ? Colors.black : Colors.white,
+                          ),
+                        ),
+                    ],
+                  ),
+                  const Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 70,
+                    child: ToolbarBackdrop(
+                      style: soft,
+                      titleOnly: true,
+                      softEdgeSurface: surface,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final pixel = await _capturePixels(tester, boundary);
+    // The stripes run into an even gray behind the title, under the tint.
+    final expected = Color.alphaBlend(
+      surface.withValues(alpha: 0.82),
+      const Color(0xff808080),
+    );
+    for (final x in [58, 62]) {
+      expect(pixel(x, 40, 0), closeTo(expected.r * 255, 4));
+      expect(pixel(x, 40, 1), closeTo(expected.g * 255, 4));
+      expect(pixel(x, 40, 2), closeTo(expected.b * 255, 4));
+    }
+    // Below the band the page is untouched.
+    expect(pixel(58, 100), 0);
+    expect(pixel(62, 100), 255);
+  });
+
   test('the default is soft and copyWith preserves an explicit style', () {
     const bar = AdaptiveAppBar();
     expect(bar.scrollEdgeEffectStyle, soft);

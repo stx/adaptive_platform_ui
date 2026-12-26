@@ -288,31 +288,51 @@ const double kDuoTitleBandHeight = 70.0;
 /// blurred and faded out towards the top, like the system's scroll edge
 /// effect, so the leading-aligned title never reads on top of a list row.
 class DuoTitleBackdrop extends StatelessWidget {
-  const DuoTitleBackdrop({super.key});
+  const DuoTitleBackdrop({super.key, required this.surface});
+
+  /// The page background that the content fades toward.
+  final Color surface;
+
+  static final _blur = ImageFilter.blur(sigmaX: 14, sigmaY: 14);
+
+  /// Solid behind the title, gone just below the band.
+  static LinearGradient _fade(Color color) => LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: const [0.0, 0.62, 1.0],
+    colors: [color, color, color.withValues(alpha: 0)],
+  );
 
   @override
   Widget build(BuildContext context) {
-    final base = CupertinoColors.systemBackground.resolveFrom(context);
     return IgnorePointer(
       child: OverflowBox(
         alignment: Alignment.topCenter,
         maxHeight: kDuoTitleBandHeight + 24,
         minHeight: kDuoTitleBandHeight + 24,
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          // Solid behind the title, gone just below the band.
-          shaderCallback: (rect) => const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            stops: [0.0, 0.62, 1.0],
-            colors: [Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0x00FFFFFF)],
-          ).createShader(rect),
-          child: ClipRect(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: ColoredBox(color: base.withValues(alpha: 0.82)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // The mask is painted inside the blur's own layer. A ShaderMask
+            // around it would give the blur an empty layer to read from
+            // instead of the page, so nothing would be blurred.
+            ClipRect(
+              child: BackdropFilter(
+                filter: _blur,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: _fade(const Color(0xFFFFFFFF)),
+                    backgroundBlendMode: BlendMode.dstIn,
+                  ),
+                ),
+              ),
             ),
-          ),
+            DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: _fade(surface.withValues(alpha: surface.a * 0.82)),
+              ),
+            ),
+          ],
         ),
       ),
     );

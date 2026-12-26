@@ -205,7 +205,7 @@ class HostedTopToolbar extends StatelessWidget {
       style: style,
       titleOnly: titleOnly,
       hardEdge: entry.hardEdge,
-      softEdgeSurface: style == AdaptiveScrollEdgeEffectStyle.soft && !titleOnly
+      softEdgeSurface: style == AdaptiveScrollEdgeEffectStyle.soft
           ? entry.softEdgeSurface ?? resolveToolbarSurface(context, null)
           : null,
     );

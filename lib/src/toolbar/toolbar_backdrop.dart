@@ -71,7 +71,9 @@ class ToolbarBackdrop extends StatelessWidget {
     AdaptiveScrollEdgeEffectStyle.none => const SizedBox.shrink(),
     AdaptiveScrollEdgeEffectStyle.soft =>
       titleOnly
-          ? const DuoTitleBackdrop()
+          ? DuoTitleBackdrop(
+              surface: softEdgeSurface ?? resolveToolbarSurface(context, null),
+            )
           : _SoftBackdrop(
               surface: softEdgeSurface ?? resolveToolbarSurface(context, null),
             ),
