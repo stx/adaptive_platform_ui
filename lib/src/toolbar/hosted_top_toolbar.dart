@@ -170,7 +170,8 @@ class HostedTopToolbar extends StatelessWidget {
                 if (backOpacity != null)
                   PositionedDirectional(
                     key: const ValueKey<String>('adaptive_toolbar_back'),
-                    start: IOS26NativeToolbar.leadingInset + windowInset,
+                    start:
+                        IOS26NativeToolbar.sideMarginOf(context) + windowInset,
                     bottom: 0,
                     child: FadeTransition(
                       key: const ValueKey<String>('adaptive_toolbar_back_fade'),

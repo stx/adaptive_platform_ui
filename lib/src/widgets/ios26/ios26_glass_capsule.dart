@@ -13,6 +13,7 @@ class GlassCapsuleItem {
   const GlassCapsuleItem({
     this.symbol,
     this.selectedSymbol,
+    this.symbolSize,
     this.asset,
     this.file,
     this.network,
@@ -31,6 +32,7 @@ class GlassCapsuleItem {
     int menuIdBase = 0,
   }) => GlassCapsuleItem(
     symbol: action.iosSymbol,
+    symbolSize: action.iosSymbolSize,
     title: action.iosSymbol == null ? action.title : null,
     label: action.effectiveLabel,
     tint: action.tintColor,
@@ -90,6 +92,9 @@ class GlassCapsuleItem {
 
   final String? symbol;
   final String? selectedSymbol;
+
+  /// Point size of the symbol, in place of the system's 17.
+  final double? symbolSize;
   final String? asset;
   final String? file;
   final String? network;
@@ -118,6 +123,7 @@ class GlassCapsuleItem {
   Map<String, dynamic> toNativeMap() => <String, dynamic>{
     if (symbol != null) 'symbol': symbol,
     if (selectedSymbol != null) 'selectedSymbol': selectedSymbol,
+    if (symbolSize != null) 'symbolSize': symbolSize,
     if (asset != null) 'asset': asset,
     if (file != null) 'file': file,
     if (network != null) 'network': network,

@@ -444,6 +444,31 @@ void main() {
     });
   });
 
+  group('GlassCapsuleItem.fromAction symbol size', () {
+    AdaptiveAppBarAction action(double? size) => AdaptiveAppBarAction(
+      iosSymbol: 'car.2.fill',
+      iosSymbolSize: size,
+      onPressed: _noop,
+    );
+
+    test('passes the action iosSymbolSize through', () {
+      final item = GlassCapsuleItem.fromAction(action(13));
+      expect(item.symbolSize, 13);
+      expect(item.toNativeMap()['symbolSize'], 13);
+    });
+
+    test('sends no size by default, so the native one applies', () {
+      final item = GlassCapsuleItem.fromAction(action(null));
+      expect(item.toNativeMap().containsKey('symbolSize'), isFalse);
+    });
+
+    test('actions of different sizes are not equal', () {
+      expect(action(13), equals(action(13)));
+      expect(action(13).hashCode, equals(action(13).hashCode));
+      expect(action(13), isNot(equals(action(14))));
+    });
+  });
+
   group('AdaptiveAppBarAction.wrapWithBadge', () {
     testWidgets('draws an AdaptiveBadge on Flutter toolbars', (tester) async {
       final badged = AdaptiveAppBarAction(
@@ -513,3 +538,5 @@ void main() {
     });
   });
 }
+
+void _noop() {}

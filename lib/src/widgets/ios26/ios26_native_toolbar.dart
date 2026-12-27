@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import '../../platform/windowed_display.dart';
 import '../../utils/animation.dart';
 import '../adaptive_app_bar_action.dart';
 
@@ -29,7 +30,6 @@ class IOS26NativeToolbar extends StatefulWidget {
 
   /// Width occupied by the overlaid automatic back button and its window offset.
   final double backButtonWidth;
-  static const double leadingInset = 16;
   final String? leadingText;
   final List<AdaptiveAppBarAction>? actions;
   final VoidCallback? onLeadingTap;
@@ -53,6 +53,21 @@ class IOS26NativeToolbar extends StatefulWidget {
   /// The fixed toolbar host turns it off and draws one gradient of its own
   /// behind all page layers.
   final bool showsGradient;
+
+  /// The space between the bar's buttons and the sides of the screen.
+  ///
+  /// UIKit gives its own bar buttons 16 pt on iPhones narrower than 414 pt and
+  /// 20 pt on wider ones (measured on iOS 27.2), so a control that Flutter
+  /// draws beside the native ones has to follow it to look centered. iPads keep
+  /// 16 pt, also in a window as narrow as an iPhone.
+  static double sideMarginOf(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    final isWideIPhone =
+        size.width >= 414 &&
+        size.shortestSide < 600 &&
+        !isWindowedDisplay(context);
+    return isWideIPhone ? 20 : 16;
+  }
 
   @override
   State<IOS26NativeToolbar> createState() => _IOS26NativeToolbarState();
@@ -190,7 +205,7 @@ class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
     final safePadding = MediaQuery.of(context).padding.top;
     final titleInset = widget.backButtonWidth == 0
         ? 0.0
-        : IOS26NativeToolbar.leadingInset +
+        : IOS26NativeToolbar.sideMarginOf(context) +
               widget.backButtonWidth +
               NavigationToolbar.kMiddleSpacing;
 
@@ -225,7 +240,7 @@ class _IOS26NativeToolbarState extends State<IOS26NativeToolbar> {
             ),
           if (widget.leading != null)
             PositionedDirectional(
-              start: IOS26NativeToolbar.leadingInset,
+              start: IOS26NativeToolbar.sideMarginOf(context),
               bottom: 3,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,

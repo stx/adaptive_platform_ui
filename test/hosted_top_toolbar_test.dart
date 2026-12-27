@@ -224,6 +224,26 @@ void main() {
       expect(tester.getRect(backButton).left, 16 + 62);
     });
 
+    for (final (width, margin) in [(402.0, 16.0), (420.0, 20.0)]) {
+      testWidgets('back is $margin from the side on a $width pt wide iPhone', (
+        tester,
+      ) async {
+        usePhone(tester);
+        tester.view.physicalSize = Size(width, 912);
+        tester.view.display.size = tester.view.physicalSize;
+        addTearDown(tester.view.display.resetSize);
+        final nav = GlobalKey<NavigatorState>();
+        await tester.pumpWidget(
+          hostedApp(navigatorKey: nav, home: page('Home')),
+        );
+        nav.currentState!.push(
+          MaterialPageRoute<void>(builder: (_) => page('Detail')),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.getTopLeft(backButton).dx, margin);
+      });
+    }
+
     testWidgets('back stays at left:16 on the open iPhone Duo', (tester) async {
       // iOS 27.1 reports the cover display (1398x2034 at 3x) while the app
       // fills the inner display (669x951 at 3x). The shapes differ, which

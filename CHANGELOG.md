@@ -1,6 +1,8 @@
 # Changelog
 
 ## [Unreleased]
+* **FIX**: iOS 26: the fixed toolbar's automatic back button sits as far from its side as UIKit's bar buttons do from theirs. It was always 16 pt in, but iPhones at least 414 pt wide use 20, so there it was 4 pt closer to the edge than the actions on the other side
+* **NEW**: `AdaptiveAppBarAction.iosSymbolSize` and `GlassCapsuleItem.symbolSize` set the point size of a symbol in a native glass capsule, in place of the fixed 17. SF Symbols of one point size differ a lot in width (`car.2.fill` is about 28 pt wide, `location.fill` 16), so wide ones filled most of the circle
 * **FIX**: iOS 26: a page with only the automatic back button in the fixed toolbar can put its own controls beside it, such as the buttons over a full-screen map. The page's native bar was empty but still covered the whole row, so it took their taps; it's now left out until there's something to draw in it
 * **IMPROVEMENT**: iOS 26: native buttons, including the toolbar's automatic back button, no longer play a haptic when tapped, like the system's own buttons and this package's toolbar actions and glass capsules. An app that wants one can play it in `onPressed`
 * **FIX**: iPhone Duo: the `soft` scroll edge effect behind the title beside the vertical bar now blurs the content, and fades it toward the scaffold background as the horizontal toolbar does. The blur sat in a masked layer that had nothing of the page in it, so content behind the title stayed sharp, and the tint was always the system background, which showed as a band on a page of any other color

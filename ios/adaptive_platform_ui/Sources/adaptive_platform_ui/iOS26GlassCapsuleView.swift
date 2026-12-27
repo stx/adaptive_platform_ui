@@ -238,8 +238,9 @@ class iOS26GlassCapsuleView: NSObject, FlutterPlatformView {
 
             var config = UIButton.Configuration.plain()
             config.contentInsets = .zero
+            let symbolSize = (item["symbolSize"] as? NSNumber).map { CGFloat(truncating: $0) } ?? 17
             config.preferredSymbolConfigurationForImage =
-                UIImage.SymbolConfiguration(pointSize: 17, weight: .medium)
+                UIImage.SymbolConfiguration(pointSize: symbolSize, weight: .medium)
 
             if let image = image(for: item, selected: selected, index: index) {
                 config.image = image

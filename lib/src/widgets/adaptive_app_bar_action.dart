@@ -25,6 +25,7 @@ enum ToolbarSpacerType {
 class AdaptiveAppBarAction {
   const AdaptiveAppBarAction({
     this.iosSymbol,
+    this.iosSymbolSize,
     this.icon,
     this.iconWidget,
     this.title,
@@ -62,6 +63,13 @@ class AdaptiveAppBarAction {
   /// - iOS <26: NOT used, use icon parameter instead
   /// - Android: NOT used, use icon parameter instead
   final String? iosSymbol;
+
+  /// Point size of [iosSymbol], in place of the system's 17. Symbols of the
+  /// same point size differ a lot in width, so a wide one such as
+  /// 'car.2.fill' can need a smaller size to match its neighbors.
+  /// - iPhone Duo vertical bar: Used
+  /// - Everywhere else: Ignored
+  final double? iosSymbolSize;
 
   /// Icon for iOS <26 and Android (e.g., Icons.info, CupertinoIcons.info)
   /// - iOS 26+: NOT used (iosSymbol takes priority)
@@ -224,6 +232,7 @@ class AdaptiveAppBarAction {
     if (identical(this, other)) return true;
     return other is AdaptiveAppBarAction &&
         other.iosSymbol == iosSymbol &&
+        other.iosSymbolSize == iosSymbolSize &&
         other.icon == icon &&
         other.iconWidget == iconWidget &&
         other.title == title &&
@@ -239,6 +248,7 @@ class AdaptiveAppBarAction {
   @override
   int get hashCode => Object.hash(
     iosSymbol,
+    iosSymbolSize,
     icon,
     iconWidget,
     title,
