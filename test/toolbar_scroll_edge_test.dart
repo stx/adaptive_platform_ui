@@ -549,6 +549,64 @@ void main() {
     expect(scroll.offset, 80);
   });
 
+  testWidgets(
+    'the backdrop fades with the title over a page with no scaffold',
+    (tester) async {
+      usePhone(tester);
+      final nav = GlobalKey<NavigatorState>();
+      final scroll = ScrollController(initialScrollOffset: 80);
+      addTearDown(scroll.dispose);
+      await tester.pumpWidget(
+        hostedApp(navigatorKey: nav, home: const SizedBox.expand()),
+      );
+      nav.currentState!.push(
+        CupertinoPageRoute<void>(
+          builder: (_) => AdaptiveScaffold(
+            appBar: const AdaptiveAppBar(
+              title: 'Detail',
+              scrollEdgeEffectStyle: hard,
+            ),
+            body: ListView(
+              controller: scroll,
+              children: const [SizedBox(height: 3000)],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      double opacityOf(Finder finder) => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(of: finder, matching: find.byType(FadeTransition))
+                .first,
+          )
+          .opacity
+          .value;
+      final title = inBar(find.text('Detail'));
+      expect(opacityOf(backdrop), 1);
+
+      final gesture = await tester.startGesture(const Offset(4, 300));
+      await gesture.moveBy(const Offset(45, 0));
+      await tester.pump();
+      await gesture.moveBy(const Offset(130, 0));
+      await tester.pump();
+      expect(opacityOf(backdrop), inExclusiveRange(0, 1));
+      expect(opacityOf(backdrop), opacityOf(title));
+
+      // Back at the edge, the page keeps its backdrop.
+      await gesture.moveBy(const Offset(-175, 0));
+      await tester.pump();
+      expect(opacityOf(backdrop), 1);
+
+      await gesture.moveBy(const Offset(300, 0));
+      await tester.pump();
+      expect(opacityOf(backdrop), 0);
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(backdrop, findsNothing);
+    },
+  );
+
   final tintedStyles = ValueVariant<AdaptiveScrollEdgeEffectStyle>({
     soft,
     hard,

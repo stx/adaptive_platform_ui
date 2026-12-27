@@ -149,12 +149,7 @@ class HostedTopToolbar extends StatelessWidget {
                   if (lowerBackdrop != null)
                     FadeTransition(opacity: lowerOpacity, child: lowerBackdrop),
                   if (upperBackdrop != null)
-                    FadeTransition(
-                      opacity: lowerEntry == null
-                          ? kAlwaysCompleteAnimation
-                          : upperOpacity,
-                      child: upperBackdrop,
-                    ),
+                    FadeTransition(opacity: upperOpacity, child: upperBackdrop),
                 ],
                 if (lowerEntry != null && lower.hasBarItems)
                   _layer(
